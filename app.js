@@ -31,14 +31,16 @@ const symptoms=[
 ];
 const cardFields=[$('#part'),$('article h3'),$('#role'),$('#work')],overview=cardFields.map(el=>el.textContent);
 const slider=$('#strip'),toggle=$('#toggle'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let bay,frame,symptom=null;
+let bay,frame;
 function slideTo(to,ms){
  cancelAnimationFrame(frame);const from=+slider.value,start=performance.now();
  function tick(now){const p=reduce.matches?1:Math.min(1,(now-start)/ms);set(Math.round(from+(to-from)*p*p*(3-2*p)));if(p<1)frame=requestAnimationFrame(tick)}
  tick(start);
 }
 function inspect(fields,systems,active=null){
- symptom=active;$('#clear').hidden=!active;
+ $('#clear').hidden=!systems.length;
+ const label=$('#focus');label.hidden=!systems.length;
+ label.textContent=systems.length?'Focus · '+(systems.length>2?active:systems.join(' + ')):'';
  cardFields.forEach((el,i)=>el.textContent=fields[i]);
  for(const b of $('#systems').children)b.setAttribute('aria-pressed',systems.includes(b.textContent));
  for(const b of $('#symptoms').children)b.setAttribute('aria-pressed',b.textContent===active);
@@ -82,7 +84,8 @@ reduce.addEventListener('change',()=>{if(step>=0){playing=false;schedule()}});
 function select(name,part){
  stopTour();
  inspect(['Inspection / '+(part||'System'),name,...info[name]],[name]);
- if(bay){if(!part && +slider.value<65)slideTo(100,700);bay.highlight(name,part)}
+ if(bay){if(!part && +slider.value<100)slideTo(100,700);bay.highlight(name,part,true);
+  if(!part && innerWidth<800)$('.viewer').scrollIntoView({block:'start'});}
 }
 function button(group,name,action){
  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=action;$(group).append(b);
@@ -96,10 +99,10 @@ for(const [name,systems,parts,copy,note] of symptoms)button('#symptoms',name,()=
   if(innerWidth<800)$('.viewer').scrollIntoView({block:'start'});
  }
 });
-$('#clear').onclick=()=>{if(symptom)$('#symptoms [aria-pressed=true]').focus({preventScroll:true});clearFocus();if(bay)slideTo(0,850)};
+$('#clear').onclick=()=>{stopTour();$('[aria-pressed=true]')?.focus({preventScroll:true});clearFocus();if(bay)slideTo(0,850)};
 
 function set(v){slider.value=v;slider.style.setProperty('--pct',v+'%');$('output').value=v+'%';toggle.textContent=v===100?'Reassemble':'Explode';if(bay)bay.move(v/100)}
-function interrupt(){if(step>=0||symptom){stopTour();clearFocus()}}
+function interrupt(){if(step>=0||!$('#clear').hidden){stopTour();clearFocus()}}
 slider.onpointerdown=slider.oninput=()=>{interrupt();cancelAnimationFrame(frame);set(+slider.value)};
 toggle.onclick=()=>{interrupt();slideTo(+slider.value===100?0:100,850)};
 for(const id of ['hero','model']){
