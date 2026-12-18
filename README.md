@@ -1,6 +1,6 @@
 # Fen View Motors — The Teardown Bay
 
-Static concept. Serve this directory with `python -m http.server 8000` and open the root URL. No build, database, keys or third-party requests needed. Deploy index.html, styles.css, app.js, js/ and fonts/ together. Exclude shots/ (QA only) and this document.
+Static concept. Serve this directory with `python -m http.server 8000` and open the root URL. No build, database, keys or third-party requests needed. Deploy index.html, styles.css, app.js, js/, img/ and fonts/ together. Exclude shots/ (QA only) and this document.
 
 ## Evidence and limits
 
@@ -12,6 +12,13 @@ Business facts follow the supplied Fen View Motors research brief, checked 18 De
 - The unbranded car, lift, mechanical layout and part descriptions are illustrative, not a specific customer's vehicle, a repair manual or a full workshop service list. The brief mentions brakes but supplies no named brake example. Where no specific job is documented the inspector refers to general repair/diagnostic feedback or invites a call, not a past job.
 - Three.js r128 UMD (MIT), supplied locally. Barlow, Barlow Condensed and IBM Plex Mono via Google Fonts, served locally with OFL licences in fonts/.
 - `img/favicon.svg` and `img/og.jpg` (a 1200×630 crop of the desktop hero) are the site icon and social share image.
+
+## Teardown Bay interactions
+
+- “What's it doing?” maps six symptoms to named assemblies, not whole systems. The system buttons indicate the areas involved. Notes use the supplied sources above; the starting checklist is general guidance, not a customer story. MOT time refers only to repairs.
+- The eight-step tour runs from Engine to Cabin at 3.5 seconds per stop. Back/Next restart the interval if playing. Pause holds the current stop. Done, Escape or orbiting ends the tour with the current inspection retained; manual selection takes over. Moving the slider or using the toggle drops an active guided focus.
+- Under reduced motion the tour is manual, transitions are instant and highlighting is steady. Otherwise highlights breathe twice over 2.5 seconds. All added mechanical details are vertex-coloured geometry baked into existing moving groups, including the generic FV plates. The teardown still renders in 48 draw calls in Chromium at the initial angle.
+- QA images in `shots/improvements/` are viewport captures, not deploy assets. To reproduce, open `#teardown`, select Engine light on a phone, or use Explode and Take the tour on desktop. Check each chip replaces the previous selection, Clear reassembles, the tour stops on interaction and the ordinary controls still work afterwards.
 
 ## Checks
 

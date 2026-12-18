@@ -15,8 +15,8 @@
 <meta name="twitter:title" content="Fen View Motors — We take it apart. You see the truth.">
 <meta name="twitter:description" content="An independent vehicle repair garage in March, Cambridgeshire. Explore the interactive teardown bay.">
 <meta name="twitter:image" content="https://gurdyhurdyman.github.io/fen-view-motors/img/og.jpg">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="preload" href="fonts/barlowcondensed.ttf" as="font" crossorigin><link rel="stylesheet" href="styles.css?v=1">
-<script defer src="js/vendor/three.min.js"></script><script defer src="js/car3d.js?v=1"></script><script defer src="app.js?v=2"></script></head>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="preload" href="fonts/barlowcondensed.ttf" as="font" crossorigin><link rel="stylesheet" href="styles.css?v=2">
+<script defer src="js/vendor/three.min.js"></script><script defer src="js/car3d.js?v=2"></script><script defer src="app.js?v=3"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2H3a2 2 0 0 0-2 2c1 10 9 18 19 19a2 2 0 0 0 2-2v-4l-6-3-2.5 2.5a18 18 0 0 1-6-6L10 8 7 2Z"/></symbol></svg>
 <header><a class="brand" href="#top">Fen View Motors<small>March, Cambs</small></a><a class="call" href="tel:+441354653444"><svg aria-hidden="true"><use href="#phone"/></svg>01354 653444</a><button id="menu" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">Menu <i></i></button></header>
@@ -29,8 +29,11 @@
 <div class="caption"><div><div class="kicker">Independent vehicle repair garage · March, Cambridgeshire</div><h1>We take it apart.<br><em>You see the truth.</em></h1></div>
 <div class="actions"><a class="trust" href="#reviews"><b>★★★★★</b> 4.9 / 105 Google reviews</a><a class="primary" href="tel:+441354653444"><svg aria-hidden="true"><use href="#phone"/></svg>Ring the workshop — 01354 653444</a><a class="take" href="#teardown">Take it apart ↓</a></div></div></section>
 <section id="teardown"><div class="line">01 / Interactive inspection <span>360°</span></div><h2>The teardown <em>bay.</em></h2>
-<div class="bench"><div class="viewer"><div class="stage" id="model"></div><div class="hint">Drag to rotate &nbsp; / &nbsp; Tap a part</div></div>
+<div class="bench">
+<div class="tourbar"><button id="tour">Take the tour</button><div id="steps" role="group" aria-label="Guided tour" hidden><small id="step"></small><button id="back">Back</button><button id="play">Pause</button><button id="next">Next</button><button id="done">Done</button></div></div><div class="viewer"><div class="stage" id="model"></div><div class="hint">Drag to rotate &nbsp; / &nbsp; Tap a part</div></div>
 <div class="lever"><label class="line" for="strip">Strip it back <output for="strip">0%</output></label><input id="strip" type="range" min="0" max="100" value="0"><button class="primary" id="toggle">Explode</button></div>
+<div class="diagnostics"><div class="line"><span id="question">What's it doing?</span><button id="clear" hidden>Clear / show whole car</button></div>
+<div id="symptoms" role="group" aria-labelledby="question"></div></div>
 <div class="inspect"><div id="systems" role="group" aria-label="Select system"></div><article aria-live="polite"><small id="part">Inspection / Overview</small><h3>Under the skin</h3><p id="role">Pull the lever to separate the assemblies. Tap a component or choose a system to see what it does.</p><p id="work">“Full, detailed explanation on what needs to/has been done...” — Sasha Leney, Google review</p></article></div></div></section>
 <section id="jobs"><div class="line">02 / Workshop ledger <span>March · PE15</span></div><h2>The job sheet.</h2>
 <ol><li><div><h3>Diagnostics &amp; fault-finding</h3>Chasing an engine management light or a fault nobody else pinned down. On Jamye’s Skoda Yeti, it was the light that needed investigating.</div><small>Jamye Thomas</small></li>

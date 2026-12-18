@@ -21,26 +21,90 @@ const info={
  Driveline:['The gearbox and driveshafts transfer power to the wheels. Rubber boots keep grease in the CV joints and grit out.','Fen View replaced the front passenger-side CV boot on Jamye Thomas’s Skoda Yeti.'],
  Cabin:['The shell surrounds the seats, controls and instruments. The dashboard is often where a fault first shows up.','Sasha Leney recalls a “Full, detailed explanation on what needs to/has been done...” at Fen View.']
 };
-let bay,frame;
+const symptoms=[
+ ["Engine light",['Engine','Electrics'],['Engine block','Battery','Dashboard'],"The management light means the ECU has logged a fault. Jamye Thomas brought in a Skoda Yeti for Fen View to investigate the engine management light.","Jamye Thomas · Google review"],
+ ["DPF warning",['Exhaust/DPF'],['Diesel particulate filter','Exhaust pipe'],"A diesel particulate filter traps soot. Jerry Pank's Peugeot Partner had long-standing DPF issues, and Fen View sorted them.","Jerry Pank · Google review"],
+ ["Knocking",['Suspension'],['Strut & spring'],"Springs, dampers and joints are where a knock usually starts. Top Rated Garages notes Fen View's persistent fault-finding.","Top Rated Garages · December 2026"],
+ ["Won't start",['Electrics','Engine'],['Battery','Engine block','Fuel tank'],"Start with the battery and its connections, then the starter and fuel supply. Tell the team what it does when you turn the key.","Ring the workshop · 01354 653444"],
+ ["CV clicking",['Driveline'],['CV joint & shaft'],"A split CV boot lets grease out and grit in. Fen View replaced the front passenger-side CV boot on Jamye Thomas's Skoda Yeti.","Jamye Thomas · Google review"],
+ ["MOT time",['Brakes','Suspension','Electrics','Exhaust/DPF'],['Brake disc','Caliper','Strut & spring','Light cluster','Tail light','Exhaust pipe','Diesel particulate filter'],"Lee Lambert recalls Fen View getting the repairs done in time for his car to pass its MOT. Ring to talk through what needs doing.","Lee Lambert · Google review"]
+];
+const cardFields=[$('#part'),$('article h3'),$('#role'),$('#work')],overview=cardFields.map(el=>el.textContent);
+const slider=$('#strip'),toggle=$('#toggle'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let bay,frame,symptom=null;
 function slideTo(to,ms){
  cancelAnimationFrame(frame);const from=+slider.value,start=performance.now();
  function tick(now){const p=reduce.matches?1:Math.min(1,(now-start)/ms);set(Math.round(from+(to-from)*p*p*(3-2*p)));if(p<1)frame=requestAnimationFrame(tick)}
  tick(start);
 }
+function inspect(fields,systems,active=null){
+ symptom=active;$('#clear').hidden=!active;
+ cardFields.forEach((el,i)=>el.textContent=fields[i]);
+ for(const b of $('#systems').children)b.setAttribute('aria-pressed',systems.includes(b.textContent));
+ for(const b of $('#symptoms').children)b.setAttribute('aria-pressed',b.textContent===active);
+}
+function clearFocus(){
+ inspect(overview,[]);if(bay)bay.highlightParts([]);
+}
+const order=['Engine','Driveline','Brakes','Suspension','Exhaust/DPF','Cooling','Electrics','Cabin'];
+const tour=$('#tour'),steps=$('#steps'),play=$('#play');
+let step=-1,playing=false,timer;
+function stopTour(){
+ if(step<0)return;
+ clearTimeout(timer);step=-1;playing=false;steps.hidden=true;tour.hidden=false;
+}
+function schedule(){
+ clearTimeout(timer);play.textContent=playing?'Pause':'Play';play.hidden=reduce.matches;
+ if(playing)timer=setTimeout(()=>step===order.length-1?finish():showStep(step+1),3500);
+}
+function showStep(i){
+ step=i;const name=order[i],count=(i+1)+' / '+order.length;
+ $('#step').textContent=count;$('#back').disabled=i===0;$('#next').disabled=i===order.length-1;
+ inspect(['Tour / '+count,name,...info[name]],[name]);
+ if(bay)bay.highlight(name,null,true);
+ schedule();
+}
+function finish(){
+ const restore=steps.contains(document.activeElement);
+ stopTour();$('#part').textContent='Inspection / System';
+ if(restore)tour.focus({preventScroll:true});
+}
+tour.onclick=()=>{
+ tour.hidden=true;steps.hidden=false;playing=!reduce.matches;
+ if(bay)slideTo(100,700);
+ showStep(0);(playing?play:$('#next')).focus({preventScroll:true});
+ if(innerWidth<800)$('.bench').scrollIntoView({block:'start'});
+};
+$('#next').onclick=()=>showStep(step+1);$('#back').onclick=()=>showStep(step-1);
+play.onclick=()=>{playing=!playing&&!reduce.matches;schedule()};$('#done').onclick=finish;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&step>=0)finish()});
+reduce.addEventListener('change',()=>{if(step>=0){playing=false;schedule()}});
 function select(name,part){
- $('#part').textContent='Inspection / '+(part||'System');$('article h3').textContent=name;
- $('#role').textContent=info[name][0];$('#work').textContent=info[name][1];
- for(const b of $('#systems').children)b.setAttribute('aria-pressed',b.textContent===name);
+ stopTour();
+ inspect(['Inspection / '+(part||'System'),name,...info[name]],[name]);
  if(bay){if(!part && +slider.value<65)slideTo(100,700);bay.highlight(name,part)}
 }
-Object.keys(info).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>select(name);$('#systems').append(b)});
-const slider=$('#strip'),toggle=$('#toggle'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function button(group,name,action){
+ const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=action;$(group).append(b);
+}
+Object.keys(info).forEach(name=>button('#systems',name,()=>select(name)));
+for(const [name,systems,parts,copy,note] of symptoms)button('#symptoms',name,()=>{
+ stopTour();
+ inspect(['Inspection / '+systems.join(' + '),name,copy,note],systems,name);
+ if(bay){
+  slideTo(100,700);bay.highlightParts(parts);
+  if(innerWidth<800)$('.viewer').scrollIntoView({block:'start'});
+ }
+});
+$('#clear').onclick=()=>{if(symptom)$('#symptoms [aria-pressed=true]').focus({preventScroll:true});clearFocus();if(bay)slideTo(0,850)};
+
 function set(v){slider.value=v;slider.style.setProperty('--pct',v+'%');$('output').value=v+'%';toggle.textContent=v===100?'Reassemble':'Explode';if(bay)bay.move(v/100)}
-slider.oninput=()=>{cancelAnimationFrame(frame);set(+slider.value)};
-toggle.onclick=()=>slideTo(+slider.value===100?0:100,850);
+function interrupt(){if(step>=0||symptom){stopTour();clearFocus()}}
+slider.onpointerdown=slider.oninput=()=>{interrupt();cancelAnimationFrame(frame);set(+slider.value)};
+toggle.onclick=()=>{interrupt();slideTo(+slider.value===100?0:100,850)};
 for(const id of ['hero','model']){
  const stage=$('#'+id);
- try{const view=window.carView(stage,id==='hero',select,reduce);if(id==='model')bay=view}
+ try{const view=window.carView(stage,id==='hero',select,reduce,()=>{if(step>=0)finish()});if(id==='model')bay=view}
  catch(error){stage.classList.add('fallback');stage.textContent='3D view unavailable. Explore the systems using the inspection buttons below.';if(id==='model')slider.disabled=toggle.disabled=true}
 }
 })();
